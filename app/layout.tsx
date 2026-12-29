@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "@fontsource-variable/google-sans-flex";
 import "./globals.css";
 import { Preloader } from "@/components/site/preloader";
@@ -27,13 +28,11 @@ const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("aurelia-theme"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
       <body className="grain min-h-svh bg-canvas font-sans text-fg antialiased">
         <SmoothScroll />
         <Preloader />
         {children}
+        <Script id="theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </body>
     </html>
   );
