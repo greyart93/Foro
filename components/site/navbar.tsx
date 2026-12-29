@@ -9,6 +9,7 @@ import { signOut, useSession } from "@/lib/auth-client";
 import { getLenis } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { BrandLogo } from "@/components/site/logo";
 
 const EASE: [number, number, number, number] = [0.76, 0, 0.24, 1];
 
@@ -142,16 +143,7 @@ export function Navbar() {
           <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
             {/* Left: mark + product/nav groups, like the Vercel top bar */}
             <div className="flex min-w-0 items-center gap-1 lg:gap-2">
-              <Link href="/" className="-ml-1.5 flex shrink-0 items-center gap-2.5 px-1.5 py-2" aria-label="Aurelia Motorworks — home">
-                <svg width="26" height="22" viewBox="0 0 26 22" fill="none" aria-hidden="true" className="shrink-0 text-fg">
-                  <path d="M13 1 25 21H1L13 1Z" fill="currentColor" />
-                  <path d="M9.5 16.5 13 11l3.5 5.5" stroke="var(--color-canvas)" strokeWidth="1.4" strokeLinejoin="round" />
-                </svg>
-                <span className="hidden text-[15px] leading-none font-semibold tracking-[-0.02em] text-fg sm:block">
-                  AURELIA
-                  <span className="mt-1 block text-[8px] font-medium tracking-[0.32em] text-fog">MOTORWORKS</span>
-                </span>
-              </Link>
+              <BrandLogo href="/" showWordmarkOnMobile={false} className="-ml-1.5 px-1.5 py-2" />
 
               <nav className="hidden items-center lg:flex" aria-label="Primary">
                 {NAV_GROUPS.map((group) => {

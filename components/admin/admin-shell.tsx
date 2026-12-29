@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, ClipboardList, LayoutDashboard, Package } from "lucide-react";
+import { BrandLogo } from "@/components/site/logo";
 import { SignOutButton } from "@/components/site/sign-out-button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/utils";
@@ -32,18 +33,9 @@ export function AdminShell({
       </div>
 
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-line bg-panel lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-line bg-panel [--logo-cutout:var(--color-panel)] lg:flex">
         <div className="px-6 pt-7 pb-6">
-          <Link href="/admin" className="flex items-center gap-2.5">
-            <span className="relative flex size-8 items-center justify-center">
-              <span className="absolute inset-0 rotate-45 rounded-[9px] border border-gold/70" />
-              <span className="size-1.5 rounded-full bg-gold" />
-            </span>
-            <span className="text-[15px] leading-none font-semibold tracking-[-0.02em]">
-              AURELIA
-              <span className="mt-1 block text-[8px] font-medium tracking-[0.34em] text-fog">ADMIN</span>
-            </span>
-          </Link>
+          <BrandLogo href="/admin" subtitle="ADMIN" ariaLabel="Aurelia Motorworks admin — overview" />
         </div>
 
         <nav className="flex flex-1 flex-col gap-1 px-3" aria-label="Admin">
@@ -106,15 +98,9 @@ export function AdminShell({
       </aside>
 
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-40 bg-panel/95 backdrop-blur-xl lg:hidden">
+      <div className="sticky top-0 z-40 bg-panel/95 [--logo-cutout:var(--color-panel)] backdrop-blur-xl lg:hidden">
         <div className="flex items-center justify-between gap-3 px-5 py-3.5">
-          <Link href="/admin" className="flex items-center gap-2.5">
-            <span className="relative flex size-7 items-center justify-center">
-              <span className="absolute inset-0 rotate-45 rounded-lg border border-gold/70" />
-              <span className="size-1.5 rounded-full bg-gold" />
-            </span>
-            <span className="text-sm font-semibold tracking-[-0.02em]">AURELIA ADMIN</span>
-          </Link>
+          <BrandLogo href="/admin" subtitle="ADMIN" ariaLabel="Aurelia Motorworks admin — overview" />
           <div className="flex items-center gap-2">
             <Link href="/" target="_blank" className="inline-flex items-center gap-1.5 text-xs text-fog transition hover:text-accent">
               View store <ArrowUpRight className="size-3.5" />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { BrandLogo } from "@/components/site/logo";
 
 const explore = [
   { href: "/inventory", label: "All inventory" },
@@ -16,16 +17,7 @@ export function Footer() {
       <div className="container-x relative pt-20 pb-8">
         <div className="grid gap-12 lg:grid-cols-[1.5fr_0.8fr_0.9fr]">
           <div>
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="relative flex size-8 items-center justify-center">
-                <span className="absolute inset-0 rotate-45 rounded-[9px] border border-gold/70" />
-                <span className="size-1.5 rounded-full bg-gold" />
-              </span>
-              <span className="text-[15px] leading-none font-semibold tracking-[-0.02em]">
-                AURELIA
-                <span className="mt-1 block text-[8px] font-medium tracking-[0.34em] text-fog">MOTORWORKS</span>
-              </span>
-            </Link>
+            <BrandLogo href="/" />
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-fog">
               Cars, motorcycles and parts, all in one place. Explore every angle, reserve online with Google, and we
               handle the rest.
