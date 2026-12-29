@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+build
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+public/uploads/*
+!public/uploads/.gitkeep
+.DS_Store
+npm-debug.log*
+.freebuff
+.cloud-attachments
+preview*

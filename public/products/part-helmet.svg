@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Aero carbon helmet">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#33194a"/>
+      <stop offset="0.55" stop-color="#150d24"/>
+      <stop offset="1" stop-color="#08050f"/>
+    </radialGradient>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a4358"/>
+      <stop offset="0.4" stop-color="#1a1523"/>
+      <stop offset="0.7" stop-color="#3b3249"/>
+      <stop offset="1" stop-color="#120e1a"/>
+    </linearGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3d0"/>
+      <stop offset="0.35" stop-color="#face6d"/>
+      <stop offset="0.7" stop-color="#c98a2e"/>
+      <stop offset="1" stop-color="#5a3410"/>
+    </linearGradient>
+    <linearGradient id="plum" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d4367a"/>
+      <stop offset="1" stop-color="#4c1d95"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="40"/></filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <ellipse cx="600" cy="640" rx="300" ry="56" fill="#95116c" opacity="0.45" filter="url(#blur)"/>
+  <g>
+    <path d="M360 470 C350 300 470 170 630 165 C790 160 890 290 880 470 C875 560 800 615 690 625 L470 630 C400 628 365 560 360 470 Z" fill="url(#shell)" stroke="#f5f7fa" stroke-opacity="0.14" stroke-width="4"/>
+    <g opacity="0.5" stroke="#8f83a6" stroke-width="2" fill="none">
+      <path d="M420 300 C480 220 560 195 640 195"/>
+      <path d="M430 340 C500 270 580 235 700 225"/>
+      <path d="M410 560 C450 590 520 600 610 598"/>
+      <path d="M690 600 C760 580 820 535 845 470"/>
+    </g>
+    <path d="M432 400 C500 350 740 330 872 392 L866 486 C760 448 540 456 446 502 Z" fill="url(#visor)" stroke="#3a2410" stroke-opacity="0.5" stroke-width="4"/>
+    <path d="M470 420 C560 382 740 372 850 410" stroke="#ffffff" stroke-opacity="0.5" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M446 520 C540 486 760 480 864 510 L856 548 C760 516 540 522 462 566 Z" fill="url(#plum)" opacity="0.9"/>
+    <path d="M520 600 L760 592 L748 640 C700 662 600 668 540 650 Z" fill="#120e1a" stroke="#face6d" stroke-opacity="0.4" stroke-width="3"/>
+    <g fill="#face6d" opacity="0.75">
+      <rect x="572" y="612" width="10" height="30" rx="5"/>
+      <rect x="602" y="610" width="10" height="34" rx="5"/>
+      <rect x="632" y="609" width="10" height="35" rx="5"/>
+      <rect x="662" y="608" width="10" height="34" rx="5"/>
+      <rect x="692" y="610" width="10" height="31" rx="5"/>
+    </g>
+    <circle cx="872" cy="440" r="16" fill="#171026" stroke="#face6d" stroke-width="5"/>
+  </g>
+</svg>
