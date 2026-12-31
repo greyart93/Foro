@@ -21,19 +21,19 @@
   --color-cream: #f2ead9;
   --color-cream-2: #e4d9c3;
 
-  /* Theme-aware palette (overridden for light mode below) */
-  --color-canvas: #08050f;
-  --color-panel: #0e0918;
-  --color-panel-2: #171026;
-  --color-panel-3: #221735;
-  --color-fg: #f5f7fa;
-  --color-mist: #f5f7fa;
-  --color-fog: #a9a3b8;
-  --color-line: rgba(245, 247, 250, 0.09);
-  --color-line-2: rgba(245, 247, 250, 0.16);
+  /* Theme-aware palette — neutral Vercel-like dark, inspired by the home tunnel page */
+  --color-canvas: #0a0a0a;
+  --color-panel: #111112;
+  --color-panel-2: #17171a;
+  --color-panel-3: #202024;
+  --color-fg: #f5f5f5;
+  --color-mist: #f5f5f5;
+  --color-fog: #a1a1aa;
+  --color-line: rgba(255, 255, 255, 0.09);
+  --color-line-2: rgba(255, 255, 255, 0.17);
   --color-ghost: rgba(255, 255, 255, 0.05);
   --color-ghost-2: rgba(255, 255, 255, 0.1);
-  --color-accent: #face6d;
+  --color-accent: #f5f5f5;
 
   --radius-4xl: 2rem;
   --radius-5xl: 2.75rem;
@@ -86,13 +86,13 @@
   --hero-dot: rgba(255, 255, 255, 0.08);
   --hero-shadow: rgba(0, 0, 0, 0.55);
   --hero-caption-shadow: rgba(0, 0, 0, 0.65);
-  --glass-bg: rgba(14, 9, 24, 0.62);
-  --glass-border: rgba(245, 247, 250, 0.09);
+  --glass-bg: rgba(17, 17, 18, 0.66);
+  --glass-border: rgba(255, 255, 255, 0.1);
   --grain-opacity: 0.05;
-  --scroll-track: #0a0712;
-  --scroll-thumb: #2a1e42;
-  --scroll-thumb-hover: #4c1d95;
-  --dot-color: rgba(245, 247, 250, 0.12);
+  --scroll-track: #0a0a0a;
+  --scroll-thumb: #2a2a2e;
+  --scroll-thumb-hover: #4a4a52;
+  --dot-color: rgba(255, 255, 255, 0.1);
 }
 
 html[data-theme="light"] {
@@ -107,7 +107,7 @@ html[data-theme="light"] {
   --color-line-2: rgba(8, 5, 15, 0.18);
   --color-ghost: rgba(8, 5, 15, 0.05);
   --color-ghost-2: rgba(8, 5, 15, 0.09);
-  --color-accent: #8f550a;
+  --color-accent: #17131f;
   --color-gold: #d9a23a;
   --color-gold-2: #c88f26;
   --hero-bg: #f4efe6;
@@ -147,7 +147,7 @@ html[data-theme="light"] {
     --color-line-2: rgba(8, 5, 15, 0.18);
     --color-ghost: rgba(8, 5, 15, 0.05);
     --color-ghost-2: rgba(8, 5, 15, 0.09);
-    --color-accent: #8f550a;
+    --color-accent: #17131f;
     --color-gold: #d9a23a;
     --color-gold-2: #c88f26;
     --color-cream: #fffdf8;
@@ -276,7 +276,7 @@ html[data-theme="light"] {
   font-weight: 600;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--color-fog);
 }
 
 .eyebrow::before {
@@ -284,8 +284,8 @@ html[data-theme="light"] {
   width: 0.4rem;
   height: 0.4rem;
   border-radius: 999px;
-  background: var(--color-accent);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 80%, transparent);
+  background: var(--color-fg);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-fg) 50%, transparent);
 }
 
 .eyebrow-dark {
@@ -336,7 +336,7 @@ html[data-theme="light"] .text-gradient {
 
 .text-stroke {
   color: transparent;
-  -webkit-text-stroke: 1px rgba(245, 247, 250, 0.4);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.22);
 }
 
 html[data-theme="light"] .text-stroke {
@@ -379,6 +379,19 @@ html[data-theme="light"] .text-stroke {
   filter: saturate(0.75) brightness(0.7);
 }
 
+/* On phones, skip the 3D tuck and filter: they are slow to paint and use memory. */
+@media (max-width: 1023px) {
+  .page-shell {
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: auto;
+  }
+  .page-shell[data-menu="open"] {
+    transform: scale(0.96);
+    border-radius: 1.25rem;
+    filter: none;
+  }
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }
@@ -405,6 +418,28 @@ html[data-theme="light"] .text-stroke {
   will-change: transform;
 }
 
+.fade-in {
+  animation: fadeIn 0.25s ease;
+}
+.fade-out {
+  animation: fadeOut 0.2s ease;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

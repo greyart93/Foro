@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
@@ -17,13 +17,16 @@ const MENU_LINKS = [
   { href: "/", label: "Home", img: "/products/vanta-gt.png", meta: "Start here" },
   { href: "/inventory?type=CAR", label: "Cars", img: "/products/kestrel-r.png", meta: "Grand tourers & more" },
   { href: "/inventory?type=BIKE", label: "Motorcycles", img: "/products/halcyon-900.png", meta: "Cafe racers & electric" },
-  { href: "/inventory?type=PART", label: "Parts & gear", img: "/products/part-helmet.svg", meta: "Exhausts, helmets, suspension" },
+  { href: "/inventory?type=PART", label: "Parts & gear", img: "/products/part-helmet.png", meta: "Exhausts, helmets, suspension" },
   { href: "/inventory", label: "All inventory", img: "/products/orin-x7.png", meta: "Everything in stock" },
   { href: "/account", label: "Account", img: "/products/nyx-e.png", meta: "Your orders" },
 ];
 
+type NavChild = { href: string; label: string; meta: string };
+type NavGroup = { label: string; href: string; children?: NavChild[] };
+
 // Top-bar groups, in the style of vercel.com: text links, with a small chevron on dropdowns.
-const NAV_GROUPS = [
+const NAV_GROUPS: NavGroup[] = [
   {
     label: "Inventory",
     href: "/inventory",
@@ -55,6 +58,13 @@ const NAV_GROUPS = [
   { label: "Parts", href: "/inventory?type=PART" },
 ];
 
+const PANEL_WIDTH = 280;
+const PANEL_OFFSET = 12;
+const SPRING = { type: "spring" as const, stiffness: 520, damping: 42, mass: 0.7 };
+const MORPH = { type: "spring" as const, stiffness: 380, damping: 34, mass: 0.8 };
+
+type PanelState = { label: string; left: number } | null;
+
 export function Navbar() {
   const pathname = usePathname();
   const { data: session, isPending } = useSession();
@@ -62,19 +72,78 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [preview, setPreview] = useState(MENU_LINKS[0].img);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [panel, setPanel] = useState<PanelState>(null);
+  const [instant, setInstant] = useState(true);
   const accountRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const triggersRef = useRef<Record<string, HTMLDivElement | null>>({});
+  const closeTimer = useRef<number | null>(null);
+  const firstOpen = useRef(true);
 
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (value) => {
     setScrolled(value > 8);
   });
 
+  // Place the shared dropdown at the hovered group. When the panel is already
+  // open it springs to the new spot (and morphs its size below) like vercel.com.
+  const placePanel = useCallback((label: string) => {
+    if (closeTimer.current) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+    const nav = navRef.current;
+    const trigger = triggersRef.current[label];
+    if (!nav || !trigger || !trigger.querySelector("[data-nav-child]")) {
+      setPanel(null);
+      return;
+    }
+    const navRect = nav.getBoundingClientRect();
+    const rect = trigger.getBoundingClientRect();
+    const rawLeft = rect.left - navRect.left + rect.width / 2 - PANEL_WIDTH / 2;
+    const maxLeft = navRect.width - PANEL_WIDTH;
+    const left = Math.max(-8, Math.min(maxLeft + 8, rawLeft));
+    setInstant(firstOpen.current);
+    firstOpen.current = false;
+    setPanel((current) => (current?.label === label && current.left === left ? current : { label, left }));
+  }, []);
+
+  // Close when the pointer leaves both the bar and the dropdown.
+  const scheduleClose = useCallback(() => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => {
+      setPanel(null);
+      closeTimer.current = null;
+    }, 160);
+  }, []);
+
+  const keepOpen = useCallback(() => {
+    if (closeTimer.current) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPanel(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    };
+  }, []);
+
   // Close the menu after a route change.
   useEffect(() => {
     setOpen(false);
     setAccountOpen(false);
-    setOpenGroup(null);
+    setPanel(null);
+    firstOpen.current = true;
   }, [pathname]);
 
   // Tuck the page back and lock scrolling while the menu is open.
@@ -131,6 +200,8 @@ export function Navbar() {
     window.location.href = "/";
   }
 
+  const activeGroup = panel ? NAV_GROUPS.find((group) => group.label === panel.label) : undefined;
+
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50">
@@ -139,25 +210,30 @@ export function Navbar() {
             "border-b border-line bg-canvas/80 backdrop-blur-xl transition-colors",
             scrolled && "bg-canvas/90",
           )}
+          onMouseLeave={scheduleClose}
         >
           <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
             {/* Left: mark + product/nav groups, like the Vercel top bar */}
             <div className="flex min-w-0 items-center gap-1 lg:gap-2">
               <BrandLogo href="/" showWordmarkOnMobile={false} className="-ml-1.5 px-1.5 py-2" />
 
-              <nav className="hidden items-center lg:flex" aria-label="Primary">
+              <nav ref={navRef} className="relative hidden items-center lg:flex" aria-label="Primary">
                 {NAV_GROUPS.map((group) => {
                   const active = pathname === group.href;
-                  const hasChildren = "children" in group && Array.isArray(group.children);
-                  const isOpen = openGroup === group.label;
+                  const hasChildren = Boolean(group.children?.length);
+                  const isOpen = panel?.label === group.label;
                   return (
                     <div
                       key={group.label}
+                      ref={(node) => {
+                        triggersRef.current[group.label] = node;
+                      }}
                       className="relative"
-                      onMouseEnter={() => hasChildren && setOpenGroup(group.label)}
-                      onMouseLeave={() => setOpenGroup(null)}
+                      onMouseEnter={() => hasChildren && placePanel(group.label)}
+                      onMouseLeave={scheduleClose}
+                      onFocus={() => hasChildren && placePanel(group.label)}
                       onBlur={(event) => {
-                        if (!event.currentTarget.contains(event.relatedTarget as Node)) setOpenGroup(null);
+                        if (!event.currentTarget.contains(event.relatedTarget as Node)) scheduleClose();
                       }}
                     >
                       <div className="flex items-center">
@@ -165,7 +241,7 @@ export function Navbar() {
                           href={group.href}
                           className={cn(
                             "flex h-9 items-center rounded-md px-3 text-[13.5px] transition-colors",
-                            active ? "text-fg" : "text-fog hover:text-fg",
+                            active || isOpen ? "text-fg" : "text-fog hover:text-fg",
                           )}
                           aria-current={active ? "page" : undefined}
                           aria-haspopup={hasChildren ? "menu" : undefined}
@@ -178,47 +254,73 @@ export function Navbar() {
                             type="button"
                             tabIndex={-1}
                             aria-hidden="true"
-                            onClick={() => setOpenGroup(isOpen ? null : group.label)}
-                            className="cursor-pointer -ml-2.5 flex h-9 items-center pr-1.5 text-fog transition-colors hover:text-fg"
+                            data-nav-child
+                            onClick={() => (isOpen ? setPanel(null) : placePanel(group.label))}
+                            className="-ml-2.5 flex h-9 cursor-pointer items-center pr-1.5 text-fog transition-colors hover:text-fg"
                           >
                             <ChevronDown className={cn("size-3.5 transition-transform duration-200", isOpen && "rotate-180")} />
                           </button>
                         ) : null}
                       </div>
-
-                      <AnimatePresence>
-                        {hasChildren && isOpen ? (
-                          <motion.div
-                            role="menu"
-                            initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                            transition={{ duration: 0.16, ease: "easeOut" }}
-                            className="absolute top-full left-0 w-64 origin-top-left pt-1"
-                          >
-                            <div className="rounded-xl border border-line bg-panel p-1.5 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.45)]">
-                              {(group.children ?? []).map((child) => (
-                                <Link
-                                  key={child.href + child.label}
-                                  href={child.href}
-                                  role="menuitem"
-                                  onClick={() => setOpenGroup(null)}
-                                  className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-ghost"
-                                >
-                                  <span className="min-w-0">
-                                    <span className="block text-[13px] font-medium text-fg">{child.label}</span>
-                                    <span className="block truncate text-[11.5px] text-fog">{child.meta}</span>
-                                  </span>
-                                  <ArrowUpRight className="size-3.5 shrink-0 text-fog/70" />
-                                </Link>
-                              ))}
-                            </div>
-                          </motion.div>
-                        ) : null}
-                      </AnimatePresence>
                     </div>
                   );
                 })}
+
+                {/* One shared dropdown surface: it springs between groups and morphs its height. */}
+                <AnimatePresence>
+                  {panel && activeGroup?.children ? (
+                    <motion.div
+                      key="nav-panel"
+                      role="menu"
+                      aria-label={activeGroup.label}
+                      initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1, left: panel.left }}
+                      exit={{ opacity: 0, y: 6, scale: 0.97, transition: { duration: 0.14, ease: "easeOut" } }}
+                      transition={{
+                        opacity: { duration: 0.18, ease: "easeOut" },
+                        scale: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
+                        y: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
+                        left: instant ? { duration: 0 } : SPRING,
+                      }}
+                      style={{ width: PANEL_WIDTH, transformOrigin: "top center" }}
+                      className="absolute top-full pt-2"
+                      onMouseEnter={keepOpen}
+                      onMouseLeave={scheduleClose}
+                    >
+                      <motion.div
+                        layout
+                        transition={MORPH}
+                        className="overflow-hidden rounded-xl border border-line bg-panel p-1.5 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.45)]"
+                      >
+                        <AnimatePresence mode="wait" initial={false}>
+                          <motion.div
+                            key={activeGroup.label}
+                            initial={{ opacity: 0, x: 10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -10 }}
+                            transition={{ duration: 0.16, ease: "easeOut" }}
+                          >
+                            {activeGroup.children.map((child) => (
+                              <Link
+                                key={child.href + child.label}
+                                href={child.href}
+                                role="menuitem"
+                                onClick={() => setPanel(null)}
+                                className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-ghost"
+                              >
+                                <span className="min-w-0">
+                                  <span className="block text-[13px] font-medium text-fg">{child.label}</span>
+                                  <span className="block truncate text-[11.5px] text-fog">{child.meta}</span>
+                                </span>
+                                <ArrowUpRight className="size-3.5 shrink-0 text-fog/70" />
+                              </Link>
+                            ))}
+                          </motion.div>
+                        </AnimatePresence>
+                      </motion.div>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
               </nav>
             </div>
 
@@ -340,12 +442,10 @@ export function Navbar() {
         id="site-menu"
         aria-hidden={!open}
         initial={false}
-        animate={{
-          clipPath: open ? "polygon(0% 0%, 100% 0%, 100% 112%, 0% 100%)" : "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)",
-        }}
-        transition={{ duration: 0.95, ease: EASE }}
+        animate={{ y: open ? "0%" : "-100%" }}
+        transition={{ duration: open ? 0.4 : 0.3, ease: EASE }}
         className={cn("fixed inset-0 z-40 overflow-hidden bg-canvas", open ? "pointer-events-auto" : "pointer-events-none")}
-        style={{ willChange: "clip-path" }}
+        style={{ willChange: "transform", visibility: open ? "visible" : "hidden", transition: "visibility 0s linear " + (open ? "0s" : "0.3s") }}
       >
         <div className="relative z-10 mx-auto flex h-full w-full max-w-[90rem] flex-col px-5 pt-24 pb-8 md:px-8 md:pt-28">
           <nav aria-label="Site menu" className="flex flex-1 flex-col justify-center">
@@ -354,7 +454,7 @@ export function Navbar() {
                 <motion.div
                   initial={false}
                   animate={{ y: open ? "0%" : "118%" }}
-                  transition={{ duration: 0.8, ease: EASE, delay: open ? 0.2 + index * 0.05 : 0 }}
+                  transition={{ duration: 0.5, ease: EASE, delay: open ? 0.08 + index * 0.04 : 0 }}
                 >
                   <Link
                     href={item.href}
@@ -378,7 +478,7 @@ export function Navbar() {
           <motion.div
             initial={false}
             animate={{ opacity: open ? 1 : 0 }}
-            transition={{ duration: 0.5, delay: open ? 0.45 : 0 }}
+            transition={{ duration: 0.35, delay: open ? 0.2 : 0 }}
             className="flex items-center justify-between gap-4 pt-6 text-xs text-fog"
           >
             <span className="tracking-[0.16em] uppercase">Cars · Motorcycles · Parts</span>

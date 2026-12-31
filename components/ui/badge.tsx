@@ -8,9 +8,9 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "border-line-2 bg-ghost text-fg",
-        gold: "border-gold/30 bg-gold/10 text-accent",
+        gold: "border-line-2 bg-ghost text-fg",
         violet:
-          "border-[#8b6bff]/30 bg-grape/40 text-[#d9c9ff] light:border-plum/30 light:bg-plum/10 light:text-plum",
+          "border-[#8b6bff]/30 bg-[#8b6bff]/10 text-[#cfc4ff] light:border-plum/30 light:bg-plum/10 light:text-plum",
         success:
           "border-emerald-400/25 bg-emerald-400/10 text-emerald-300 light:border-emerald-700/30 light:bg-emerald-600/10 light:text-emerald-800",
         warn: "border-amber-400/25 bg-amber-400/10 text-amber-200 light:border-amber-700/30 light:bg-amber-500/10 light:text-amber-800",

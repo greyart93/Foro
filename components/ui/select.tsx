@@ -17,7 +17,7 @@ function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "flex h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border border-line-2 bg-ghost px-4 text-sm text-fg transition hover:border-line-2 focus:border-gold/60 focus:outline-none data-[placeholder]:text-fog/60 disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-line-2 bg-ghost px-3.5 text-sm text-fg transition hover:bg-ghost-2 focus:border-fg/40 focus:outline-none data-[placeholder]:text-fog/60 disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
@@ -42,7 +42,7 @@ function SelectContent({
         position={position}
         sideOffset={8}
         className={cn(
-          "z-[120] max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-2xl border border-line-2 bg-panel-2 p-1.5 text-fg shadow-[0_30px_80px_-20px_rgba(0,0,0,0.45)]",
+          "z-[120] max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-line-2 bg-panel-2 p-1.5 text-fg shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]",
           className,
         )}
         {...props}
@@ -57,7 +57,7 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
   return (
     <SelectPrimitive.Item
       className={cn(
-        "relative flex w-full cursor-pointer items-center rounded-xl py-2.5 pr-8 pl-3 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-ghost-2 data-[state=checked]:text-accent",
+        "relative flex w-full cursor-pointer items-center rounded-lg py-2 pr-8 pl-3 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-ghost-2 data-[state=checked]:text-fg",
         className,
       )}
       {...props}

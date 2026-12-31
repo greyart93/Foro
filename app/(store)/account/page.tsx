@@ -54,16 +54,17 @@ export default async function AccountPage({
 
   return (
     <div className="relative overflow-hidden pt-28 pb-24 md:pt-36 md:pb-32">
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[34rem] w-[64rem] -translate-x-1/2 rounded-full bg-grape/25 blur-[150px]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[44rem] bg-[radial-gradient(55%_60%_at_50%_0%,rgba(255,255,255,0.07),transparent_70%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[44rem] dotted-grid opacity-[0.35] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
 
       <div className="container-x relative">
         <span className="eyebrow">Your garage</span>
         <h1 className="mt-5 text-[clamp(3rem,7vw,6.5rem)] leading-[0.86] font-semibold tracking-[-0.06em]">
-          Welcome back, <span className="text-gradient">{(user.name ?? "driver").split(" ")[0]}.</span>
+          Welcome back, {(user.name ?? "driver").split(" ")[0]}.
         </h1>
 
         {notice === "admin-only" ? (
-          <div className="mt-8 flex items-start gap-3 rounded-3xl border border-amber-400/25 bg-amber-400/10 p-5 text-sm text-amber-100 light:border-amber-600/30 light:bg-amber-500/10 light:text-amber-900">
+          <div className="mt-8 flex items-start gap-3 rounded-2xl border border-amber-400/25 bg-amber-400/10 p-5 text-sm text-amber-100 light:border-amber-600/30 light:bg-amber-500/10 light:text-amber-900">
             <ShieldAlert className="mt-0.5 size-5 shrink-0" />
             <div>
               That area is for the store admin. Ask your store admin to add <span className="font-semibold">{user.email}</span>{" "}
@@ -74,8 +75,8 @@ export default async function AccountPage({
         ) : null}
 
         <div className="mt-12 grid gap-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12">
-          {/* Profile — cream card */}
-          <aside className="h-fit rounded-[2rem] bg-cream p-7 text-ink lg:sticky lg:top-28">
+          {/* Profile card */}
+          <aside className="h-fit rounded-2xl border border-line bg-panel p-7 lg:sticky lg:top-28">
             <div className="flex items-center gap-4">
               {user.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -83,44 +84,36 @@ export default async function AccountPage({
                   src={user.image}
                   alt=""
                   referrerPolicy="no-referrer"
-                  className="size-16 rounded-full object-cover ring-2 ring-plum/30"
+                  className="size-16 rounded-full object-cover ring-2 ring-line-2"
                 />
               ) : (
-                <span className="flex size-16 items-center justify-center rounded-full bg-ink text-xl font-bold text-gold">
+                <span className="flex size-16 items-center justify-center rounded-full bg-fg text-xl font-bold text-canvas">
                   {(user.name ?? "A").slice(0, 1).toUpperCase()}
                 </span>
               )}
               <div className="min-w-0">
                 <div className="truncate text-xl font-semibold tracking-[-0.02em]">{user.name}</div>
-                <div className="truncate text-sm text-ink/60">{user.email}</div>
+                <div className="truncate text-sm text-fog">{user.email}</div>
               </div>
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-2">
-              <Badge variant="gold" className="border-plum/25 bg-plum/10 text-plum">
+              <Badge variant="gold">
                 <ShieldCheck className="size-3" /> Google account
               </Badge>
               {admin ? <Badge variant="violet">Admin</Badge> : null}
               {user.createdAt ? (
-                <Badge variant="muted" className="border-ink/15 bg-ink/5 text-ink/65">
-                  Member since {formatDate(user.createdAt)}
-                </Badge>
+                <Badge variant="muted">Member since {formatDate(user.createdAt)}</Badge>
               ) : null}
             </div>
 
-            <div className="mt-7 flex flex-col gap-3 border-t border-ink/10 pt-6">
+            <div className="mt-7 flex flex-col gap-3 border-t border-line pt-6">
               {admin ? (
-                <Link
-                  href="/admin"
-                  className={cn(buttonVariants({ size: "default" }), "w-full bg-ink text-cream hover:bg-grape hover:shadow-none")}
-                >
+                <Link href="/admin" className={cn(buttonVariants({ size: "default" }), "w-full")}>
                   <LayoutDashboard className="size-4" /> Open admin
                 </Link>
               ) : (
-                <Link
-                  href="/inventory"
-                  className={cn(buttonVariants({ size: "default" }), "w-full bg-ink text-cream hover:bg-grape hover:shadow-none")}
-                >
+                <Link href="/inventory" className={cn(buttonVariants({ size: "default" }), "w-full")}>
                   Browse inventory <ArrowUpRight className="size-4" />
                 </Link>
               )}
@@ -141,8 +134,8 @@ export default async function AccountPage({
             </div>
 
             {orders.length === 0 ? (
-              <div className="mt-6 flex flex-col items-center rounded-[2rem] border border-dashed border-line-2 px-6 py-16 text-center">
-                <span className="flex size-14 items-center justify-center rounded-full bg-ghost text-accent">
+              <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-line-2 px-6 py-16 text-center">
+                <span className="flex size-14 items-center justify-center rounded-full bg-ghost text-fg">
                   <PackageOpen className="size-6" />
                 </span>
                 <h3 className="mt-5 text-2xl font-semibold tracking-[-0.03em]">Nothing here yet</h3>
@@ -161,7 +154,7 @@ export default async function AccountPage({
                   return (
                     <li
                       key={order.id}
-                      className="flex flex-col gap-5 rounded-[1.75rem] border border-line bg-panel/60 p-4 transition hover:border-line-2 sm:flex-row sm:items-center"
+                      className="flex flex-col gap-5 rounded-2xl border border-line bg-panel p-4 transition hover:border-line-2 sm:flex-row sm:items-center"
                     >
                       <Link
                         href={`/inventory/${order.listing.slug}`}
@@ -177,7 +170,7 @@ export default async function AccountPage({
                         </div>
                         <Link
                           href={`/inventory/${order.listing.slug}`}
-                          className="mt-2 block truncate text-xl font-semibold tracking-[-0.03em] transition hover:text-accent"
+                          className="mt-2 block truncate text-xl font-semibold tracking-[-0.03em] transition hover:text-fog"
                         >
                           {order.listing.title}
                         </Link>
@@ -187,7 +180,7 @@ export default async function AccountPage({
                       </div>
 
                       <div className="shrink-0 text-left sm:pr-2 sm:text-right">
-                        <div className="text-lg font-semibold text-accent tabular-nums">
+                        <div className="text-lg font-semibold text-fg tabular-nums">
                           {order.amount === 0 ? "Free" : formatPrice(order.amount)}
                         </div>
                         <div className="text-[10px] tracking-[0.16em] text-fog uppercase">

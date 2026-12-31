@@ -79,7 +79,8 @@ export default async function ProductPage({ params }: PageProps) {
 
   return (
     <div className="relative overflow-hidden pt-28 pb-24 md:pt-32 md:pb-32">
-      <div className="pointer-events-none absolute -top-48 right-0 h-[36rem] w-[52rem] rounded-full bg-grape/25 blur-[150px]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[44rem] bg-[radial-gradient(55%_60%_at_50%_0%,rgba(255,255,255,0.07),transparent_70%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[44rem] dotted-grid opacity-[0.35] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
 
       <div className="container-x relative">
         {/* Breadcrumb */}
@@ -97,18 +98,18 @@ export default async function ProductPage({ params }: PageProps) {
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14">
           {/* Viewer */}
-          <div className="lg:sticky lg:top-28 lg:self-start">
+          <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
             <Reveal y={20}>
               <ProductViewer listing={listing} />
             </Reveal>
 
             {listing.highlights.length > 0 ? (
               <Reveal delay={0.1} className="mt-10">
-                <div className="text-[10px] font-semibold tracking-[0.24em] text-accent uppercase">Highlights</div>
+                <div className="text-[10px] font-semibold tracking-[0.24em] text-fog uppercase">Highlights</div>
                 <ul className="mt-4 border-t border-line">
                   {listing.highlights.map((highlight, index) => (
                     <li key={highlight} className="flex items-start gap-4 border-b border-line py-4">
-                      <span className="mt-0.5 text-[11px] font-semibold text-accent tabular-nums">0{index + 1}</span>
+                      <span className="mt-0.5 text-[11px] font-semibold text-fog tabular-nums">0{index + 1}</span>
                       <span className="text-sm leading-relaxed text-fg/85">{highlight}</span>
                     </li>
                   ))}
@@ -118,7 +119,7 @@ export default async function ProductPage({ params }: PageProps) {
           </div>
 
           {/* Details */}
-          <div>
+          <div className="min-w-0">
             <Reveal y={20}>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="gold">{TYPE_LABEL[listing.type]}</Badge>
@@ -134,7 +135,7 @@ export default async function ProductPage({ params }: PageProps) {
               <p className="mt-4 text-lg text-fog">{listing.tagline}</p>
 
               <div className="mt-8 flex flex-wrap items-end gap-x-4 gap-y-2 border-t border-line pt-6">
-                <span className="text-4xl font-semibold tracking-[-0.04em] text-accent tabular-nums">
+                <span className="text-4xl font-semibold tracking-[-0.04em] text-fg tabular-nums">
                   {formatPrice(listing.price)}
                 </span>
                 {listing.compareAtPrice ? (
@@ -213,38 +214,38 @@ export default async function ProductPage({ params }: PageProps) {
 
               <div className="mt-6 grid gap-3 text-xs text-fog sm:grid-cols-3">
                 <span className="inline-flex items-center gap-2">
-                  <ShieldCheck className="size-4 text-accent" /> 12-month warranty
+                  <ShieldCheck className="size-4 text-fog" /> 12-month warranty
                 </span>
                 <span className="inline-flex items-center gap-2">
-                  <Truck className="size-4 text-accent" /> 48-hour delivery
+                  <Truck className="size-4 text-fog" /> 48-hour delivery
                 </span>
                 <span className="inline-flex items-center gap-2">
-                  <BadgeCheck className="size-4 text-accent" /> No card online
+                  <BadgeCheck className="size-4 text-fog" /> No card online
                 </span>
               </div>
             </Reveal>
           </div>
         </div>
 
-        {/* Full specifications — cream paper */}
-        <section className="relative mt-24 overflow-hidden rounded-[2.5rem] bg-cream px-6 py-12 text-ink md:px-12 md:py-16">
-          <div className="pointer-events-none absolute inset-0 dotted-grid opacity-[0.14]" />
+        {/* Full specifications — dark panel */}
+        <section className="relative mt-24 overflow-hidden rounded-2xl border border-line bg-panel px-6 py-12 md:px-12 md:py-16">
+          <div className="pointer-events-none absolute inset-0 dotted-grid opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
           <div className="relative grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-14">
             <Reveal>
-              <span className="eyebrow-dark">Specifications</span>
+              <span className="eyebrow">Specifications</span>
               <h2 className="mt-5 text-4xl leading-[0.9] font-semibold tracking-[-0.05em] md:text-6xl">
                 The numbers.
               </h2>
-              <p className="mt-4 max-w-sm leading-relaxed text-ink/65">
+              <p className="mt-4 max-w-sm leading-relaxed text-fog">
                 Every figure is checked against the listing sheet before it goes live.
               </p>
             </Reveal>
             <Reveal delay={0.08}>
               <dl className="grid gap-x-10 sm:grid-cols-2">
                 {fullSpecs.map((spec) => (
-                  <div key={spec.label} className="flex items-baseline justify-between gap-4 border-b border-ink/10 py-4">
-                    <dt className="text-[11px] font-semibold tracking-[0.16em] text-ink/50 uppercase">{spec.label}</dt>
-                    <dd className="text-right text-sm font-semibold">{spec.value}</dd>
+                  <div key={spec.label} className="flex items-baseline justify-between gap-4 border-b border-line py-4">
+                    <dt className="text-[11px] font-semibold tracking-[0.16em] text-fog uppercase">{spec.label}</dt>
+                    <dd className="text-right text-sm font-semibold text-fg">{spec.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -270,7 +271,7 @@ export default async function ProductPage({ params }: PageProps) {
               {listing.features.map((feature, index) => (
                 <Reveal key={feature} delay={(index % 3) * 0.05}>
                   <div className="flex h-full items-start gap-4 border-t border-line py-5">
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-gold/15 text-accent">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ghost text-fg">
                       <Check className="size-3.5" />
                     </span>
                     <span className="text-sm leading-relaxed text-fg/85">{feature}</span>
@@ -301,17 +302,17 @@ export default async function ProductPage({ params }: PageProps) {
             },
           ].map((item, index) => (
             <Reveal key={item.title} delay={index * 0.06}>
-              <div className="h-full rounded-[1.75rem] bg-cream p-7 text-ink">
+              <div className="h-full rounded-2xl border border-line bg-panel p-7">
                 <div className="flex items-start justify-between">
-                  <span className="flex size-11 items-center justify-center rounded-xl bg-ink text-gold">
+                  <span className="flex size-11 items-center justify-center rounded-xl border border-line-2 bg-ghost text-fg">
                     <item.icon className="size-5" />
                   </span>
-                  <span className="text-4xl font-semibold tracking-[-0.05em] text-ink/15 tabular-nums">
+                  <span className="text-4xl font-semibold tracking-[-0.05em] text-fg/15 tabular-nums">
                     0{index + 1}
                   </span>
                 </div>
-                <h3 className="mt-6 text-2xl font-semibold tracking-[-0.03em]">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink/65">{item.copy}</p>
+                <h3 className="mt-6 text-2xl font-semibold tracking-[-0.03em] text-fg">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-fog">{item.copy}</p>
               </div>
             </Reveal>
           ))}

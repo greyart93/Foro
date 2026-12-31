@@ -37,34 +37,25 @@ export default async function InventoryPage({
   ]);
 
   return (
-    <div className="relative overflow-hidden pt-28 pb-24 md:pt-36 md:pb-32">
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[34rem] w-[64rem] -translate-x-1/2 rounded-full bg-grape/25 blur-[150px]" />
+    <div className="relative overflow-hidden pt-20 pb-16 md:pt-24 md:pb-20">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[46rem] bg-[radial-gradient(55%_60%_at_50%_0%,rgba(255,255,255,0.08),transparent_72%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[46rem] dotted-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
 
       <div className="container-x relative">
-        <Reveal className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-          <div>
-            <span className="eyebrow">The floor</span>
-            <h1 className="mt-5 text-[clamp(3.2rem,8vw,7.5rem)] leading-[0.86] font-semibold tracking-[-0.06em]">
-              Every machine, <span className="text-gradient">one roof.</span>
-            </h1>
-          </div>
-          <p className="max-w-xs text-sm leading-relaxed text-fog md:pb-2">
-            Filter by type, category or budget. Each listing comes with a 12-month Aurelia warranty.
-          </p>
-        </Reveal>
+        <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">Inventory</h1>
 
-        <Reveal delay={0.08} className="mt-12">
+        <Reveal className="mt-4">
           <InventoryFilter query={query} categories={categories} />
         </Reveal>
 
-        <div className="mt-8 flex items-center justify-between gap-4 border-b border-line pb-5 text-sm text-fog">
+        <div className="mt-4 flex items-center justify-between gap-4 border-b border-line pb-3 text-sm text-fog">
           <span aria-live="polite">
             Showing <span className="font-semibold text-fg">{listings.length}</span>{" "}
             {listings.length === 1 ? "result" : "results"}
             {query.q ? (
               <>
                 {" "}
-                for <span className="font-semibold text-accent">“{query.q}”</span>
+                for <span className="font-semibold text-fg">“{query.q}”</span>
               </>
             ) : null}
           </span>
@@ -72,7 +63,7 @@ export default async function InventoryPage({
         </div>
 
         {listings.length > 0 ? (
-          <div className="mt-10 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
             {listings.map((listing, index) => (
               <Reveal key={listing.id} delay={(index % 3) * 0.06}>
                 <ProductCard listing={listing} priority={index < 3} />
@@ -80,18 +71,15 @@ export default async function InventoryPage({
             ))}
           </div>
         ) : (
-          <div className="mt-10 flex flex-col items-center justify-center rounded-[2rem] bg-cream px-6 py-20 text-center text-ink">
-            <span className="flex size-14 items-center justify-center rounded-full bg-ink text-gold">
+          <div className="mt-6 flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-2 px-6 py-16 text-center">
+            <span className="flex size-14 items-center justify-center rounded-full bg-ghost text-fg">
               <SearchX className="size-6" />
             </span>
             <h2 className="mt-5 text-3xl font-semibold tracking-[-0.035em]">Nothing matches that yet</h2>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-ink/65">
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-fog">
               Try a wider price range, a different type, or clear the filters. New stock lands every week.
             </p>
-            <Link
-              href="/inventory"
-              className={`${buttonVariants({ variant: "secondary" })} mt-6 border-ink/20 bg-transparent text-ink hover:border-ink/60 hover:bg-ink/5`}
-            >
+            <Link href="/inventory" className={`${buttonVariants({ variant: "secondary" })} mt-6`}>
               Clear all filters
             </Link>
           </div>

@@ -45,12 +45,12 @@ export function InventoryFilter({
   const active = hasActiveFilters(query);
 
   return (
-    <div className="rounded-[1.75rem] bg-cream p-2 text-ink">
+    <div className="rounded-2xl border border-line bg-panel/80 p-2 text-fg backdrop-blur-xl">
       <div className="flex flex-col gap-2">
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
           {/* Type tabs */}
           <div
-            className="no-scrollbar flex gap-1 overflow-x-auto rounded-[1.25rem] bg-ink/95 p-1.5"
+            className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-line bg-ghost p-1.5"
             role="tablist"
             aria-label="Filter by type"
           >
@@ -64,8 +64,8 @@ export function InventoryFilter({
                   aria-selected={selected}
                   onClick={() => navigate({ type: tab.value })}
                   className={cn(
-                    "relative cursor-pointer rounded-full px-4 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-all duration-300",
-                    selected ? "bg-gold text-ink" : "text-mist/70 hover:bg-white/8 hover:text-mist",
+                    "relative cursor-pointer rounded-lg px-4 py-2 text-[13px] font-medium whitespace-nowrap transition-all duration-300",
+                    selected ? "bg-fg text-canvas" : "text-fog hover:bg-ghost-2 hover:text-fg",
                   )}
                 >
                   {tab.label}
@@ -76,17 +76,17 @@ export function InventoryFilter({
 
           {/* Search */}
           <form onSubmit={submitSearch} className="relative w-full lg:max-w-sm" role="search">
-            <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-ink/50" />
+            <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-fog" />
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search model, type, brand…"
               aria-label="Search inventory"
-              className="border-ink/15 bg-ink/5 pr-24 pl-11 text-ink placeholder:text-ink/40 hover:border-ink/30 focus:border-ink focus:bg-cream"
+              className="h-10 rounded-lg border-line-2 bg-ghost pr-24 pl-11 text-fg placeholder:text-fog/60 hover:border-line-2 focus:border-fg/40 focus:bg-ghost"
             />
             <button
               type="submit"
-              className="absolute top-1/2 right-1.5 h-9 -translate-y-1/2 cursor-pointer rounded-full bg-ink px-4 text-xs font-semibold text-cream transition hover:bg-grape"
+              className="absolute top-1/2 right-1 h-8 -translate-y-1/2 cursor-pointer rounded-md bg-fg px-3.5 text-xs font-semibold text-canvas transition hover:opacity-85"
             >
               Search
             </button>
@@ -98,7 +98,7 @@ export function InventoryFilter({
             <Select value={query.category} onValueChange={(value) => navigate({ category: value })}>
               <SelectTrigger
                 aria-label="Filter by category"
-                className="border-ink/15 bg-ink/5 text-ink hover:border-ink/30 focus:border-ink"
+                className="h-10 rounded-lg border-line-2 bg-ghost text-fg hover:border-line-2 focus:border-fg/40"
               >
                 <SelectValue placeholder="Category" />
               </SelectTrigger>
@@ -115,7 +115,7 @@ export function InventoryFilter({
             <Select value={query.price} onValueChange={(value) => navigate({ price: value })}>
               <SelectTrigger
                 aria-label="Filter by price"
-                className="border-ink/15 bg-ink/5 text-ink hover:border-ink/30 focus:border-ink"
+                className="h-10 rounded-lg border-line-2 bg-ghost text-fg hover:border-line-2 focus:border-fg/40"
               >
                 <SelectValue placeholder="Price" />
               </SelectTrigger>
@@ -131,7 +131,7 @@ export function InventoryFilter({
             <Select value={query.sort} onValueChange={(value) => navigate({ sort: value as InventoryQuery["sort"] })}>
               <SelectTrigger
                 aria-label="Sort results"
-                className="border-ink/15 bg-ink/5 text-ink hover:border-ink/30 focus:border-ink"
+                className="h-10 rounded-lg border-line-2 bg-ghost text-fg hover:border-line-2 focus:border-fg/40"
               >
                 <SelectValue placeholder="Sort" />
               </SelectTrigger>
@@ -147,8 +147,8 @@ export function InventoryFilter({
 
           <div className="flex items-center justify-between gap-3 sm:justify-end">
             {pending ? (
-              <span className="inline-flex items-center gap-2 text-xs text-ink/60">
-                <Loader2 className="size-3.5 animate-spin text-plum" /> Updating
+              <span className="inline-flex items-center gap-2 text-xs text-fog">
+                <Loader2 className="size-3.5 animate-spin text-fg" /> Updating
               </span>
             ) : null}
             {active ? (
@@ -158,7 +158,7 @@ export function InventoryFilter({
                   setSearch("");
                   startTransition(() => router.push("/inventory", { scroll: false }));
                 }}
-                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-ink/20 px-4 text-xs font-semibold text-ink/80 transition hover:border-ink hover:text-ink"
+                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-line-2 px-4 text-xs font-medium text-fg transition hover:bg-ghost"
               >
                 <X className="size-3.5" /> Clear filters
               </button>

@@ -13,7 +13,7 @@ const explore = [
 export function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-line bg-canvas">
-      <div className="pointer-events-none absolute -top-40 right-0 size-[30rem] rounded-full bg-grape/20 blur-[140px]" />
+      <div className="pointer-events-none absolute inset-0 dotted-grid opacity-20 [mask-image:linear-gradient(to_bottom,black,transparent_60%)]" />
       <div className="container-x relative pt-20 pb-8">
         <div className="grid gap-12 lg:grid-cols-[1.5fr_0.8fr_0.9fr]">
           <div>
@@ -30,7 +30,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-[10px] font-semibold tracking-[0.24em] text-accent uppercase">Explore</h3>
+            <h3 className="text-[10px] font-semibold tracking-[0.24em] text-fog uppercase">Explore</h3>
             <ul className="mt-5 space-y-3 text-sm">
               {explore.map((item) => (
                 <li key={item.href}>
@@ -44,22 +44,22 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-[10px] font-semibold tracking-[0.24em] text-accent uppercase">How to buy</h3>
+            <h3 className="text-[10px] font-semibold tracking-[0.24em] text-fog uppercase">How to buy</h3>
             <ol className="mt-5 space-y-3 text-sm text-fog">
-              <li className="flex gap-3"><span className="text-[11px] font-semibold text-accent tabular-nums">01</span> Sign in with Google</li>
-              <li className="flex gap-3"><span className="text-[11px] font-semibold text-accent tabular-nums">02</span> Reserve online or book a viewing</li>
-              <li className="flex gap-3"><span className="text-[11px] font-semibold text-accent tabular-nums">03</span> Confirm and pay after we reply</li>
-              <li className="flex gap-3"><span className="text-[11px] font-semibold text-accent tabular-nums">04</span> Delivery in 48 hours</li>
+              <li className="flex gap-3"><span className="text-[11px] font-semibold text-fg/70 tabular-nums">01</span> Sign in with Google</li>
+              <li className="flex gap-3"><span className="text-[11px] font-semibold text-fg/70 tabular-nums">02</span> Book a viewing for seeing it in person</li>
+              <li className="flex gap-3"><span className="text-[11px] font-semibold text-fg/70 tabular-nums">03</span> Confirm and pay after we reply</li>
+              <li className="flex gap-3"><span className="text-[11px] font-semibold text-fg/70 tabular-nums">04</span> Delivery in 48 hours</li>
             </ol>
           </div>
         </div>
 
-        <div
+        {/* <div
           aria-hidden
           className="text-stroke mt-16 leading-[0.78] font-semibold tracking-[-0.07em] select-none text-[clamp(4.5rem,19vw,17rem)]"
         >
           AURELIA
-        </div>
+        </div> */}
 
         <div className="mt-8 flex flex-col justify-between gap-4 border-t border-line pt-6 text-[11px] text-fog md:flex-row md:items-center">
           <span>© {new Date().getFullYear()} Aurelia Motorworks. All rights reserved.</span>

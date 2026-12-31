@@ -86,7 +86,7 @@ export function ProductCard({
       className={cn("group relative flex flex-col focus-visible:outline-none", className)}
       aria-label={`${listing.title} — ${formatPrice(listing.price)}`}
     >
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-panel-2">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-panel-2">
         <SmartImage
           src={image}
           alt={listing.title}
@@ -97,7 +97,7 @@ export function ProductCard({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent opacity-80 transition group-hover:opacity-100" />
 
         <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-          <Badge variant="gold" className="border-gold/40 bg-ink/60 text-gold backdrop-blur">
+          <Badge variant="gold" className="border-white/15 bg-black/60 text-white backdrop-blur">
             {TYPE_LABEL[listing.type]}
           </Badge>
           {listing.status === "RESERVED" ? (
@@ -111,7 +111,7 @@ export function ProductCard({
           ) : null}
         </div>
 
-        <div className="absolute right-4 bottom-4 flex size-10 translate-y-2 items-center justify-center rounded-full bg-cream text-ink opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+        <div className="absolute right-4 bottom-4 flex size-10 translate-y-2 items-center justify-center rounded-lg bg-cream text-ink opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100">
           <ArrowUpRight className="size-4" />
         </div>
 
@@ -123,7 +123,7 @@ export function ProductCard({
       <div className="mt-4 flex items-start justify-between gap-4 border-t border-line pt-4">
         <div className="min-w-0">
           <div className="text-[10px] font-semibold tracking-[0.22em] text-fog uppercase">{listing.category}</div>
-          <h3 className="mt-1.5 truncate text-2xl font-semibold tracking-[-0.035em] transition-colors duration-300 group-hover:text-accent">
+          <h3 className="mt-1.5 truncate text-2xl font-semibold tracking-[-0.035em] transition-colors duration-300 group-hover:text-fog">
             {listing.title}
           </h3>
           <p className="mt-1 line-clamp-1 text-sm text-fog">{listing.tagline}</p>

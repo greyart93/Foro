@@ -41,13 +41,14 @@ export function LoginPanel({
 
   return (
     <div className="relative overflow-hidden pt-24 pb-20 sm:pt-28 md:pt-36 md:pb-32">
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[34rem] w-[64rem] -translate-x-1/2 rounded-full bg-grape/30 blur-[150px]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[46rem] bg-[radial-gradient(55%_60%_at_50%_0%,rgba(255,255,255,0.08),transparent_72%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[46rem] dotted-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
 
       <div className="container-x relative grid grid-cols-1 items-center gap-10 sm:gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <div className="min-w-0">
           <span className="eyebrow">Members&apos; garage</span>
           <h1 className="mt-5 text-[clamp(2.5rem,10vw,7rem)] leading-[0.9] font-semibold tracking-[-0.06em] sm:leading-[0.86]">
-            One tap to <span className="text-gradient">your garage.</span>
+            One tap to your garage.
           </h1>
           <p className="mt-6 max-w-lg leading-relaxed text-fog">
             Sign in with Google to reserve machines, book viewings and follow every order in one place. We never post
@@ -60,7 +61,7 @@ export function LoginPanel({
               { icon: ShieldCheck, title: "One place for orders", copy: "Track each request from pending to delivered." },
             ].map((item, index) => (
               <li key={item.title} className="flex items-start gap-4 border-b border-line py-5">
-                <span className="text-[11px] font-semibold text-accent tabular-nums">0{index + 1}</span>
+                <span className="text-[11px] font-semibold text-fog tabular-nums">0{index + 1}</span>
                 <item.icon className="mt-0.5 size-4 shrink-0 text-fog" />
                 <div>
                   <div className="font-semibold">{item.title}</div>
@@ -71,9 +72,8 @@ export function LoginPanel({
           </ul>
         </div>
 
-        <div className="relative min-w-0 w-full overflow-hidden rounded-[1.75rem] border border-line-2 bg-panel p-5 text-fg shadow-[0_40px_110px_-50px_rgba(0,0,0,0.9)] [--logo-cutout:var(--color-panel)] sm:rounded-[2rem] sm:p-7 md:p-9 light:shadow-[0_40px_100px_-55px_rgba(8,5,15,0.25)]">
-          <div className="pointer-events-none absolute inset-0 dotted-grid opacity-[0.16]" />
-          <div className="pointer-events-none absolute -top-24 -right-16 size-56 rounded-full bg-grape/25 blur-[80px]" />
+        <div className="relative min-w-0 w-full overflow-hidden rounded-2xl border border-line-2 bg-panel p-5 text-fg shadow-[0_40px_110px_-50px_rgba(0,0,0,0.9)] [--logo-cutout:var(--color-panel)] sm:p-7 md:p-9 light:shadow-[0_40px_100px_-55px_rgba(8,5,15,0.25)]">
+          <div className="pointer-events-none absolute inset-0 dotted-grid opacity-25 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
           <div className="relative">
             <BrandLogo href="/" />
 
@@ -89,7 +89,7 @@ export function LoginPanel({
                   href={next}
                   className={cn(
                     buttonVariants({ size: "lg" }),
-                    "mt-6 h-12 w-full bg-fg px-4 text-sm text-canvas hover:bg-grape hover:text-cream hover:shadow-none sm:h-14 sm:px-8 sm:text-base",
+                    "mt-6 h-12 w-full px-4 text-sm sm:h-14 sm:px-8 sm:text-base",
                   )}
                 >
                   Continue
@@ -104,7 +104,7 @@ export function LoginPanel({
 
                 <Button
                   size="lg"
-                  className="mt-7 h-12 w-full bg-fg px-4 text-sm text-canvas hover:bg-grape hover:text-cream hover:shadow-none sm:h-14 sm:px-8 sm:text-base"
+                  className="mt-7 h-12 w-full px-4 text-sm sm:h-14 sm:px-8 sm:text-base"
                   onClick={handleGoogle}
                   disabled={!ready || loading}
                 >
@@ -138,7 +138,7 @@ export function LoginPanel({
 
             <div className="mt-7 border-t border-line pt-5 text-center text-xs text-fog">
               Just browsing?{" "}
-              <Link href="/inventory" className="font-semibold text-accent hover-line">
+              <Link href="/inventory" className="font-semibold text-fg hover-line">
                 Back to the floor
               </Link>
             </div>

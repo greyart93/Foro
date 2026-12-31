@@ -162,8 +162,8 @@ export function ProductViewer({ listing, className }: { listing: ListingDTO; cla
       >
         {/* Ambient backdrop */}
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-1/3 left-1/2 h-[80%] w-[75%] -translate-x-1/2 rounded-full bg-grape/45 blur-[110px]" />
-          <div className="absolute -right-24 -bottom-24 size-72 rounded-full bg-plum/30 blur-[90px]" />
+          <div className="absolute -top-1/3 left-1/2 h-[80%] w-[75%] -translate-x-1/2 rounded-full bg-white/[0.06] blur-[110px]" />
+          <div className="absolute -right-24 -bottom-24 size-72 rounded-full bg-white/[0.04] blur-[90px]" />
           <div className="absolute inset-0 dotted-grid opacity-20" />
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/85 to-transparent" />
         </div>
@@ -270,13 +270,13 @@ export function ProductViewer({ listing, className }: { listing: ListingDTO; cla
                         exit={{ opacity: 0, y: 6, scale: 0.97 }}
                         transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                         className={cn(
-                          "glass absolute z-30 w-60 rounded-2xl p-4 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)]",
+                          "glass absolute z-30 w-60 rounded-xl p-4 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)]",
                           hotspot.x > 60 ? "right-4" : "left-4",
                           hotspot.y < 38 ? "top-5" : "bottom-5",
                         )}
                         onPointerDown={(event) => event.stopPropagation()}
                       >
-                        <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.2em] text-accent uppercase">
+                        <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.2em] text-fog uppercase">
                           <Sparkles className="size-3.5" /> Detail {String(index + 1).padStart(2, "0")}
                         </div>
                         <div className="mt-2 text-sm font-semibold">{hotspot.label}</div>
@@ -293,7 +293,7 @@ export function ProductViewer({ listing, className }: { listing: ListingDTO; cla
         {/* Top chips */}
         <div className="pointer-events-none absolute top-4 left-4 z-30 flex items-center gap-2">
           <span className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[10px] font-semibold tracking-[0.18em] text-fg uppercase">
-            <span className="size-1.5 rounded-full bg-gold shadow-[0_0_10px_2px_rgba(250,206,109,0.9)]" />
+            <span className="size-1.5 rounded-full bg-fg" />
             {isSpin ? "360° interactive" : "Interactive view"}
           </span>
           <AnimatePresence>
@@ -302,7 +302,7 @@ export function ProductViewer({ listing, className }: { listing: ListingDTO; cla
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -8 }}
-                className="glass hidden rounded-full px-3.5 py-2 text-[10px] font-medium text-accent sm:inline-flex"
+                className="glass hidden rounded-full px-3.5 py-2 text-[10px] font-medium text-fg sm:inline-flex"
               >
                 {activeHotspot.label}
               </motion.span>
@@ -329,15 +329,15 @@ export function ProductViewer({ listing, className }: { listing: ListingDTO; cla
         {/* Bottom hint */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-end justify-between gap-4 p-5">
           <span className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[10px] font-medium tracking-[0.14em] text-fg/80 uppercase">
-            <Crosshair className="size-3.5 text-accent" />
+            <Crosshair className="size-3.5 text-fog" />
             {isSpin ? "Drag to rotate" : zoom > 1 ? "Drag to pan" : "Drag to explore"}
           </span>
           {isSpin ? (
-            <span className="glass rounded-full px-3.5 py-2 text-[10px] font-semibold tracking-[0.18em] text-accent tabular-nums uppercase">
+            <span className="glass rounded-full px-3.5 py-2 text-[10px] font-semibold tracking-[0.18em] text-fg tabular-nums uppercase">
               {String(frame + 1).padStart(2, "0")} / {String(frames.length).padStart(2, "0")}
             </span>
           ) : zoom > 1.01 ? (
-            <span className="glass rounded-full px-3.5 py-2 text-[10px] font-semibold tracking-[0.18em] text-accent tabular-nums uppercase">
+            <span className="glass rounded-full px-3.5 py-2 text-[10px] font-semibold tracking-[0.18em] text-fg tabular-nums uppercase">
               {zoom.toFixed(1)}×
             </span>
           ) : null}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import * as THREE from "three";
@@ -147,7 +148,57 @@ const CARD_W = 2.2;
 const CARD_H = 1.47;
 const TEX_W = 640;
 const TEX_H = Math.round((TEX_W * CARD_H) / CARD_W);
-const TOTAL_CARDS = 32;
+
+// Tuning per device class. Phones get fewer cards, a lower texture resolution and
+// a capped pixel ratio so the tunnel stays at a smooth frame rate.
+// The scroll track is shorter on phones too, so a thumb flick moves through the
+// same phases without endless swiping.
+const TUNING = {
+  desktop: {
+    totalCards: 32,
+    texW: 640,
+    maxDpr: 2,
+    trackVh: 520,
+    minRadius: 2.15,
+    maxRadius: 5.8,
+    depthRange: 19.5,
+    ringRadius: 1.95,
+    ringCount: 32,
+    gridCols: 4,
+    gridRows: 8,
+    follow: 0.085,
+    springStiffness: 110,
+    springDamping: 26,
+    springMass: 0.45,
+    scrollSpeed: 13.0,
+    speedMul: 1,
+  },
+  mobile: {
+    totalCards: 18,
+    texW: 416,
+    maxDpr: 1.5,
+    trackVh: 320,
+    minRadius: 3.1,
+    maxRadius: 7.4,
+    depthRange: 19.5,
+    ringRadius: 2.35,
+    ringCount: 18,
+    gridCols: 3,
+    gridRows: 6,
+    follow: 0.075,
+    springStiffness: 90,
+    springDamping: 27,
+    springMass: 0.5,
+    scrollSpeed: 15.5,
+    speedMul: 1.25,
+  },
+} as const;
+
+function isPhone() {
+  if (typeof window === "undefined") return false;
+  const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+  return window.innerWidth < 768 || coarse;
+}
 
 function clamp(v: number, min: number, max: number) {
   return Math.max(min, Math.min(max, v));
@@ -183,7 +234,7 @@ function drawCoverImage(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w:
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
 }
 
-function renderCarCanvas(canvas: HTMLCanvasElement, img: HTMLImageElement | null) {
+function renderCarCanvas(canvas: HTMLCanvasElement, img: HTMLImageElement | null, bright = "brightness(1.45) saturate(1.12)") {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const W = canvas.width;
@@ -193,7 +244,7 @@ function renderCarCanvas(canvas: HTMLCanvasElement, img: HTMLImageElement | null
   if (img && img.complete && img.naturalWidth > 0) {
     // Lift the dark studio renders so the cars read clearly on the near-black stage.
     ctx.save();
-    ctx.filter = "brightness(1.45) saturate(1.12)";
+    ctx.filter = bright;
     drawCoverImage(ctx, img, W, H);
     ctx.restore();
     return;
@@ -272,10 +323,26 @@ export function CarTunnel() {
     offset: ["start start", "end end"],
   });
 
+  // Read once on mount: phones get a softer spring so the camera does not jump
+  // on quick swipes.
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    setPhone(isPhone());
+    const mq = window.matchMedia("(pointer: coarse)");
+    const onChange = () => setPhone(isPhone());
+    window.addEventListener("resize", onChange);
+    mq.addEventListener?.("change", onChange);
+    return () => {
+      window.removeEventListener("resize", onChange);
+      mq.removeEventListener?.("change", onChange);
+    };
+  }, []);
+  const spring = phone ? TUNING.mobile : TUNING.desktop;
+
   const smoothScroll = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 26,
-    mass: 0.45,
+    stiffness: spring.springStiffness,
+    damping: spring.springDamping,
+    mass: spring.springMass,
   });
 
   const heroOpacity = useTransform(smoothScroll, [0.02, 0.16], [1, 0]);
@@ -298,6 +365,14 @@ export function CarTunnel() {
     const host = canvasHostRef.current;
     const track = trackRef.current;
     if (!host || !track) return;
+
+    // Device class is fixed for the life of the scene. Phones are decided by the
+    // same rule as the CSS track height, so the scene and track always agree.
+    const mobileNow = isPhone();
+    const cfg = mobileNow ? TUNING.mobile : TUNING.desktop;
+    const TOTAL_CARDS = cfg.totalCards;
+    const TEX_W = cfg.texW;
+    const TEX_H = Math.round((TEX_W * CARD_H) / CARD_W);
 
     const width = host.clientWidth || window.innerWidth;
     const height = host.clientHeight || window.innerHeight;
@@ -322,7 +397,7 @@ export function CarTunnel() {
       antialias: true,
       powerPreference: "high-performance",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cfg.maxDpr));
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
     host.appendChild(renderer.domElement);
@@ -352,7 +427,7 @@ export function CarTunnel() {
       const offscreen = document.createElement("canvas");
       offscreen.width = TEX_W;
       offscreen.height = TEX_H;
-      renderCarCanvas(offscreen, null);
+      renderCarCanvas(offscreen, null, mobileNow ? "brightness(1.6) saturate(1.18)" : "brightness(1.45) saturate(1.12)");
 
       const texture = new THREE.CanvasTexture(offscreen);
       texture.minFilter = THREE.LinearFilter;
@@ -384,8 +459,9 @@ export function CarTunnel() {
       const mesh = new THREE.Mesh(geometry, material);
       scene.add(mesh);
 
-      const col = i % 4;
-      const row = Math.floor(i / 4);
+      const col = i % cfg.gridCols;
+      const row = Math.floor(i / cfg.gridCols);
+      // Even spacing around the tunnel circle; a coprime slot keeps neighbours apart.
       const radialSlot = (i * 5) % TOTAL_CARDS;
       const tunnelAngle = (radialSlot / TOTAL_CARDS) * Math.PI * 2 + (i % 4) * 0.08;
 
@@ -395,13 +471,13 @@ export function CarTunnel() {
         index: i,
         tunnelAngle,
         radialJitter: ((i % 5) - 2) * 0.14,
-        zSeed: -14.0 + (i / TOTAL_CARDS) * 19.5,
+        zSeed: -14.0 + (i / TOTAL_CARDS) * cfg.depthRange,
         speedMul: 0.92 + (i % 4) * 0.05,
-        ringAngle: (i / TOTAL_CARDS) * Math.PI * 2,
+        ringAngle: (i / cfg.ringCount) * Math.PI * 2,
         gridCol: col,
         gridRow: row,
         morphStagger: ((i % 7) - 3) * 0.009,
-        unfurlRank: (i + 16) % TOTAL_CARDS,
+        unfurlRank: (i + Math.floor(TOTAL_CARDS / 2)) % TOTAL_CARDS,
       });
 
       textures.push(texture);
@@ -416,7 +492,7 @@ export function CarTunnel() {
         if (cancelled) return;
         canvasRecords.forEach((rec) => {
           if (rec.imageIndex === imgIdx) {
-            renderCarCanvas(rec.offscreen, img);
+            renderCarCanvas(rec.offscreen, img, mobileNow ? "brightness(1.6) saturate(1.18)" : "brightness(1.45) saturate(1.12)");
             rec.texture.needsUpdate = true;
           }
         });
@@ -428,10 +504,17 @@ export function CarTunnel() {
       const w = host.clientWidth || window.innerWidth;
       const h = host.clientHeight || window.innerHeight;
       updateCameraForAspect(w, h);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cfg.maxDpr));
       renderer.setSize(w, h);
     };
-    window.addEventListener("resize", handleResize);
+    // Coalesce resize events so a phone rotation or address-bar show/hide does
+    // not rebuild the canvas many times in a row.
+    let resizeTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(handleResize, 120);
+    };
+    window.addEventListener("resize", onResize);
 
     const tunnelPos = new THREE.Vector3();
     const tunnelQuat = new THREE.Quaternion();
@@ -463,7 +546,7 @@ export function CarTunnel() {
 
       const trackRange = Math.max(track.offsetHeight - window.innerHeight, 1);
       const rawP = clamp(-track.getBoundingClientRect().top / trackRange, 0, 1);
-      smoothP += (rawP - smoothP) * 0.085;
+      smoothP += (rawP - smoothP) * cfg.follow;
       const scrollVel = Math.abs(rawP - smoothP);
 
       const ticks = tickRefs.current;
@@ -490,26 +573,33 @@ export function CarTunnel() {
       ringGroupEuler.set(ringTiltX, ringSpin, ringTiltZ, "XYZ");
       ringGroupQuat.setFromEuler(ringGroupEuler);
 
-      const ringRadius = 1.95;
+      const ringRadius = cfg.ringRadius;
 
+      // Grid placement: 4 columns across on desktop, 3 on phones. The grid is
+      // centred vertically on phones and shifted left on desktop to leave room
+      // for the end panel.
       const gridCenterX = viewportIsMobile ? 0 : -2.3;
-      const gridCenterY = viewportIsMobile ? 2.35 : 0;
-      const gridCardScale = viewportIsMobile ? 0.74 : 0.9;
+      const gridCenterY = viewportIsMobile ? 0.2 : 0;
+      const gridCardScale = viewportIsMobile ? 0.86 : 0.9;
+      const gridMidCol = (cfg.gridCols - 1) / 2;
 
       for (let i = 0; i < TOTAL_CARDS; i++) {
         const c = cards[i];
 
         // --- PHASE 1: Calm 360° circular radial tunnel ---
-        const depthRange = 19.5;
-        const zRaw = c.zSeed + elapsed * 0.55 * c.speedMul + smoothP * 13.0;
+        const depthRange = cfg.depthRange;
+        const zRaw = c.zSeed + elapsed * 0.55 * c.speedMul * cfg.speedMul + smoothP * cfg.scrollSpeed;
         const z = ((((zRaw + 14.0) % depthRange) + depthRange) % depthRange) - 14.0;
         const depthT = clamp((z + 14.0) / depthRange, 0, 1);
 
         const orbitAngle = c.tunnelAngle + elapsed * 0.015;
-        const minRadius = 2.15;
-        const maxRadius = 5.8;
+        const minRadius = cfg.minRadius;
+        const maxRadius = cfg.maxRadius;
+        // On portrait phones the first cards sit further from the centre so
+        // they enter from the sides, not behind the headline.
+        const portraitPull = viewportIsMobile ? 1 + (1 - clamp(height / width, 1, 2.2)) * 0.12 : 1;
         const coneRadius =
-          (minRadius + depthT * (maxRadius - minRadius) + c.radialJitter) * (0.78 + 0.22 * introT);
+          (minRadius + depthT * (maxRadius - minRadius) + c.radialJitter) * portraitPull * (0.78 + 0.22 * introT);
 
         tunnelPos.set(Math.cos(orbitAngle) * coneRadius, Math.sin(orbitAngle) * coneRadius, z);
 
@@ -550,14 +640,14 @@ export function CarTunnel() {
         const ringFlutter = 0.035 + ringAngVel * 0.05;
 
         // --- PHASE 3: Angled isometric car grid ---
-        const colGap = 2.12;
-        const rowGap = 1.7;
-        const localX = (c.gridCol - 1.5) * colGap;
+        const colGap = viewportIsMobile ? 2.02 : 2.12;
+        const rowGap = viewportIsMobile ? 1.82 : 1.7;
+        const localX = (c.gridCol - gridMidCol) * colGap;
         const rowDir = c.gridCol % 2 === 0 ? 1 : -1;
-        const spanY = 8 * rowGap;
+        const spanY = cfg.gridRows * rowGap;
         const conveyorOffset = (elapsed * 0.14 * rowDir) % spanY;
         const rawLocalY =
-          (3.5 - c.gridRow) * rowGap + (c.gridCol % 2) * 0.55 + conveyorOffset;
+          (gridMidCol - c.gridRow) * rowGap + (c.gridCol % 2) * (rowGap * 0.32) + conveyorOffset;
         const wrappedLocalY = ((((rawLocalY + spanY * 0.5) % spanY) + spanY) % spanY) - spanY * 0.5;
 
         gridPos.set(localX, wrappedLocalY, 0);
@@ -605,7 +695,8 @@ export function CarTunnel() {
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", handleResize);
+      window.clearTimeout(resizeTimer);
+      window.removeEventListener("resize", onResize);
       geometry.dispose();
       materials.forEach((m) => m.dispose());
       textures.forEach((t) => t.dispose());
@@ -619,7 +710,15 @@ export function CarTunnel() {
   const ticks = useMemo(() => Array.from({ length: 110 }), []);
 
   return (
-    <div ref={trackRef} className="relative h-[520vh] w-full bg-[var(--hero-bg)] text-[var(--hero-fg)] select-none">
+    <div
+      ref={trackRef}
+      data-phone={phone ? "true" : "false"}
+      style={{ height: `calc(var(--tunnel-vh, 520) * 1vh)` }}
+      className={cn(
+        "relative w-full bg-[var(--hero-bg)] text-[var(--hero-fg)] select-none",
+        phone && "[--tunnel-vh:320]",
+      )}
+    >
       <div className="sticky top-0 h-svh w-full overflow-hidden">
         {/* z-0: hero background + mid-scroll 3D void */}
         <div className="absolute inset-0 z-0 bg-[var(--hero-bg)]">

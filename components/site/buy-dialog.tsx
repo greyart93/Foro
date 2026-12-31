@@ -121,13 +121,13 @@ export function BuyDialog({
 
         {result ? (
           <div className="flex flex-col items-center gap-4 py-4 text-center">
-            <span className="flex size-14 items-center justify-center rounded-full bg-gold/15 text-accent">
+            <span className="flex size-14 items-center justify-center rounded-full bg-ghost text-fg">
               <CheckCircle2 className="size-7" />
             </span>
             <div>
               <h3 className="text-xl font-semibold">Request received</h3>
               <p className="mt-1.5 text-sm text-fog">
-                Reference <span className="font-semibold text-accent">{result}</span>. You can follow it from your
+                Reference <span className="font-semibold text-fg">{result}</span>. You can follow it from your
                 account.
               </p>
             </div>
@@ -148,7 +148,7 @@ export function BuyDialog({
           <div className="flex flex-col gap-4">
             <div className="rounded-3xl border border-line bg-ghost p-5">
               <div className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 size-5 shrink-0 text-accent" />
+                <ShieldCheck className="mt-0.5 size-5 shrink-0 text-fog" />
                 <div className="text-sm text-fog">
                   Sign in with Google to {isBuy ? "reserve" : "book"}. It takes one tap. We only use your name, email
                   and photo to manage your orders.
